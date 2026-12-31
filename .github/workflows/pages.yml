@@ -23,7 +23,7 @@ jobs:
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
         with:
-          enablement: true
+          enablement: false
       - name: تجهيز ملفات الموقع
         uses: actions/upload-pages-artifact@v3
         with:
