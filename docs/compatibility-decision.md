@@ -25,7 +25,7 @@ https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/
 Two APK fixtures from the pinned upstream repository have now been manually loaded and launched in the browser on the target Windows 10 32-bit PC:
 
 1. `counter.apk`: its Arabic counter interface appeared, and the user confirmed that the increment and reset controls worked.
-2. `world.apk`: its World Notes interface appeared, showing "Hello from AndroidX" and a Tap control. The runtime logged warnings for stubbed AndroidX methods such as ViewCompat window-insets handling, EdgeToEdge.enable, and Fragment lifecycle callbacks. The warnings did not prevent the test UI from appearing. Full behavior of those APIs and all lifecycle paths has not been verified.
+2. `world.apk`: its World Notes interface appeared, showing "Hello from AndroidX" and a Tap control. Pressing Tap changed the visible text to "tapped", confirming that this tested click handler and UI update worked. The runtime logged warnings for stubbed AndroidX methods such as ViewCompat window-insets handling, EdgeToEdge.enable, and Fragment lifecycle callbacks. The warnings did not prevent the test screen or the tested interaction. Full behavior of those APIs and all lifecycle paths has not been verified.
 
 This is genuine APK execution evidence for these two fixtures. It is not evidence that arbitrary Android applications are supported.
 
@@ -54,8 +54,8 @@ WasmDroid has a permissive MIT license, but its Android system image and resourc
 
 Expand compatibility incrementally, using the known-good fixtures:
 
-1. Confirm the World Notes Tap control changes the UI or produces an expected response.
-2. Test a small APK that exercises text input or navigation, not only static widgets.
+1. Test a small APK that exercises text input and keyboard handling, not only buttons and static labels.
+2. Test navigation and basic storage behavior.
 3. Add support only for specific missing Dalvik opcodes or Android framework APIs revealed by reproducible test failures.
 4. Add diagnostics that show the exact APK parsing or runtime failure rather than a generic load error.
 5. Measure browser memory and responsiveness on the target machine; do not assume that a larger APK will fit.
