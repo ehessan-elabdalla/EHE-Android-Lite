@@ -1,28 +1,36 @@
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
+  const simdModule = new Uint8Array([
+    0x00,0x61,0x73,0x6d,0x01,0x00,0x00,0x00,
+    0x01,0x05,0x01,0x60,0x00,0x01,0x7b,
+    0x03,0x02,0x01,0x00,
+    0x0a,0x16,0x01,0x14,0x00,0xfd,0x0c,
+    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0b
+  ]);
   const checks = [
     ["WebAssembly", () => typeof WebAssembly === "object", "أساسي لتشغيل محرك WASM"],
-    ["WebAssembly SIMD", () => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123])); } catch (_) { return false; } }, "قد يحسّن أداء بعض المحركات"],
+    ["WebAssembly SIMD", () => { try { return typeof WebAssembly === "object" && WebAssembly.validate(simdModule); } catch (_) { return false; } }, "اختبار فعلي لوحدة WASM تستخدم تعليمات SIMD"],
     ["Web Workers", () => typeof Worker !== "undefined", "لتنفيذ المهام بعيداً عن واجهة المستخدم"],
-    ["WebGL 2", () => { const c=document.createElement("canvas"); return !!(c.getContext("webgl2")); }, "مهم للرسوميات؛ قد لا تدعمه البطاقة القديمة"],
+    ["WebGL 2", () => { const c=document.createElement("canvas"); return !!c.getContext("webgl2"); }, "مهم للرسوميات؛ توفره لا يضمن سرعة البطاقة"],
     ["IndexedDB", () => "indexedDB" in window, "للتخزين المحلي"],
     ["File API", () => typeof File !== "undefined" && typeof FileReader !== "undefined", "لقراءة APK محلياً"],
-    ["SharedArrayBuffer", () => typeof SharedArrayBuffer !== "undefined", "يتطلب غالباً إعدادات عزل أمني خاصة"],
+    ["SharedArrayBuffer", () => typeof SharedArrayBuffer !== "undefined" && window.crossOriginIsolated === true, "يتطلب عزل cross-origin؛ ليس شرطاً لكل محركات WASM"],
     ["Secure context", () => window.isSecureContext, "HTTPS أو localhost مطلوب لبعض الميزات"]
   ];
   function runChecks() {
     const root=$("#checks");
     root.innerHTML="";
     checks.forEach(([name,test,description]) => {
-      let ok=false, detail=description;
+      let ok=false;
       try { ok=!!test(); } catch (_) { ok=false; }
       const card=document.createElement("article");
       card.className="check-card";
       const dot=document.createElement("span"); dot.className="dot "+(ok?"good":"bad");
       const body=document.createElement("div");
       const title=document.createElement("b"); title.textContent=name;
-      const p=document.createElement("p"); p.textContent=(ok?"متاح — ":"غير متاح — ")+detail;
+      const p=document.createElement("p"); p.textContent=(ok?"متاح — ":"غير متاح — ")+description;
       body.append(title,p); card.append(dot,body); root.append(card);
     });
     const memory = navigator.deviceMemory ? navigator.deviceMemory+" GB تقريباً (تقدير المتصفح)" : "غير متاح من هذا المتصفح";
