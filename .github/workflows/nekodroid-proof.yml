@@ -55,10 +55,30 @@ jobs:
         working-directory: nekodroid
         run: npm run build
 
-      - name: حفظ نسخة البناء للاختبار
+      - name: فحص ملف APK التجريبي
+        working-directory: nekodroid
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          apk = Path("testdata/hello.apk")
+          assert apk.is_file(), "hello.apk is missing"
+          assert apk.stat().st_size <= 1024 * 1024, "fixture exceeds 1 MiB"
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+              dex = [n for n in names if n.endswith(".dex")]
+              native = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+              assert dex == ["classes.dex"], f"expected one classes.dex, got {dex}"
+              assert not native, f"native libraries are not supported: {native}"
+          print(f"hello.apk fixture validated: {apk.stat().st_size} bytes, one classes.dex, no native libraries")
+          PY
+
+      - name: حفظ نسخة البناء وملف APK التجريبي
         uses: actions/upload-artifact@v4
         with:
           name: nekodroid-browser-proof
-          path: nekodroid/dist/
+          path: |
+            nekodroid/dist/
+            nekodroid/testdata/hello.apk
           if-no-files-found: error
           retention-days: 7
