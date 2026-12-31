@@ -2,7 +2,7 @@
 
 A browser-based Android compatibility laboratory for low-resource PCs. It currently bundles a pinned NekoDroid WebAssembly build and can run a narrow class of APKs through its Dalvik HLE compatibility layer.
 
-> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. The counter controls, text input, greeting response, statistics screen navigation and Back navigation worked. The World Notes AndroidX-based UI appeared and its Tap button changed the displayed text to "tapped". This is a limited compatibility proof, not a full Android emulator or support for arbitrary APKs.
+> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. Counter controls, text input, greeting response, statistics-screen navigation and Back navigation worked. The World Notes AndroidX-based UI appeared and its Tap button changed the displayed text to "tapped". A full browser reload followed by relaunching the counter fixture showed its initial state again: count 0 and an empty name field. Persistence across full reload is therefore not confirmed and did not survive this test.
 
 ## Goals
 - Run in a browser without installing a desktop emulator.
@@ -20,10 +20,11 @@ The deployed runtime is NekoDroid, pinned to upstream revision `d91dcebae4fbf806
 
 ### Manually confirmed on the target PC
 - `counter.apk`: loaded and launched; Arabic UI appeared; increment and reset controls worked.
-- `counter.apk` text input: typed "Ahmed" into the name field and pressed Greet; the app displayed "Hello, Ahmed!". This confirms the tested text-entry path and response.
-- `counter.apk` navigation: opened the Open stats screen, which displayed count and other statistics, then pressed Back and returned to the main counter screen. The name "Ahmed" and greeting "Hello, Ahmed!" remained visible after returning. This verifies the tested forward/back navigation path and that this UI state survived that screen transition.
-- `world.apk`: loaded and launched; the World Notes UI appeared with a "Hello from AndroidX" label and a Tap control. Pressing Tap changed the visible text to "tapped", confirming a working click handler and UI update.
-- During the World Notes run, the runtime logged stubbed calls including `ViewCompat.setOnApplyWindowInsetsListener`, `EdgeToEdge.enable`, and Fragment lifecycle callbacks. These warnings did not prevent this test screen or its tested Tap interaction from working. They do not prove those APIs are fully implemented or that every interaction/lifecycle path works.
+- `counter.apk` text input: typed "Ahmed" into the name field and pressed Greet; the app displayed "Hello, Ahmed!".
+- `counter.apk` navigation: opened Open stats, viewed count and other statistics, then pressed Back and returned to the main counter screen. The name and greeting remained visible across this in-app screen transition.
+- `counter.apk` reload test: after a full browser page reload and relaunch, the app showed its initial state (count 0 and empty name field). The tested state did not persist across the full reload. This does not identify whether persistence is unsupported by the upstream runtime, absent from this fixture, or requires a separate storage implementation.
+- `world.apk`: loaded and launched; the World Notes UI appeared with a "Hello from AndroidX" label and a Tap control. Pressing Tap changed the visible text to "tapped".
+- During the World Notes run, the runtime logged stubbed calls including `ViewCompat.setOnApplyWindowInsetsListener`, `EdgeToEdge.enable`, and Fragment lifecycle callbacks. These warnings did not prevent this test screen or its tested Tap interaction from working.
 
 NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating system. It runs selected APKs without booting full AOSP/ART.
 
@@ -34,6 +35,7 @@ NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating s
 - No Google Play Services, Binder-complete Android framework, zygote, ART JIT/AOT, or full SurfaceFlinger.
 - Only a limited subset of Dalvik opcodes and Android framework APIs is implemented.
 - APKs that depend on unsupported framework calls, native code, complex services, or modern Android platform behavior may fail or render incompletely.
+- Data persistence across a full browser reload has not been demonstrated.
 
 Two small fixtures working does not establish compatibility with ordinary production apps. Each new compatibility class must be tested with a real APK and documented.
 
@@ -53,7 +55,7 @@ Workflows:
 
 ## Roadmap
 1. Keep both known-good fixtures as regression references.
-2. Test basic data persistence across app reloads.
+2. Investigate Android app data storage and persistence across reloads.
 3. Test additional navigation and lifecycle behavior.
 4. Improve framework/API coverage based on reproducible failures.
 5. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
