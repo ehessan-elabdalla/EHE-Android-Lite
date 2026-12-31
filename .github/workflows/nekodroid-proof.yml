@@ -53,7 +53,7 @@ jobs:
 
       - name: بناء WebAssembly والواجهة
         working-directory: nekodroid
-        run: npm run build
+        run: npm run build -- --base=/EHE-Android-Lite/
 
       - name: فحص ملف APK التجريبي
         working-directory: nekodroid
