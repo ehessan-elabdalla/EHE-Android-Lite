@@ -31,14 +31,21 @@
       <article class="check-card"><span class="dot pending"></span><div><b>WebAssembly</b><p>بانتظار الفحص</p></div></article>
     </section>
 
-    <section class="section-head"><div><p class="eyebrow">02 / ملف التطبيق</p><h2>اختيار ملف APK</h2></div></section>
+    <section class="section-head"><div><p class="eyebrow">02 / اختبار المحرك الأساسي</p><h2>اختبار WebAssembly دون SIMD</h2></div></section>
+    <section class="panel runtime-panel">
+      <p>يشغّل هذا الاختبار وحدة WebAssembly صغيرة فعلية، ثم يختبر ذاكرة محدودة بحجم ابتدائي 1 MB وحد أقصى 4 MB. لا يشغّل Android أو APK بعد.</p>
+      <button id="wasm-test-btn" class="primary" type="button">تشغيل اختبار WebAssembly</button>
+      <div id="wasm-test-result" class="apk-result" aria-live="polite">بانتظار الاختبار.</div>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">03 / ملف التطبيق</p><h2>اختيار ملف APK</h2></div></section>
     <section class="panel apk-panel">
       <label class="drop" for="apk-file"><span class="upload-icon">↑</span><b>اختر ملف APK من جهازك</b><small>يتم فحص الملف محلياً داخل المتصفح ولا يتم رفعه إلى أي خادم.</small><input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
       <div id="apk-result" class="apk-result" aria-live="polite">لم يتم اختيار ملف.</div>
       <p class="notice"><strong>تنبيه:</strong> اختيار الملف يفحص بياناته الأولية فقط. تشغيل تطبيقات APK غير متاح في هذه النسخة، ولن نعرض نجاحاً وهمياً.</p>
     </section>
 
-    <section class="section-head"><div><p class="eyebrow">03 / خطة التطوير</p><h2>مراحل المشروع</h2></div></section>
+    <section class="section-head"><div><p class="eyebrow">04 / خطة التطوير</p><h2>مراحل المشروع</h2></div></section>
     <section class="roadmap panel">
       <div class="step done"><span>✓</span><div><b>الأساس والواجهة</b><small>تم إنشاء النسخة الأولية</small></div><em>منجز</em></div>
       <div class="step active"><span>2</span><div><b>اختبار محرك WebAssembly</b><small>قياس الأداء والذاكرة على الأجهزة القديمة</small></div><em>التالي</em></div>
