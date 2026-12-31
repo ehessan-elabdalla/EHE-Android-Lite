@@ -44,6 +44,40 @@
     $("#checked-at").textContent="آخر فحص: "+new Date().toLocaleTimeString("ar");
   }
   $("#check-btn").addEventListener("click",runChecks);
+
+  $("#wasm-test-btn").addEventListener("click", async () => {
+    const output=$("#wasm-test-result");
+    const button=$("#wasm-test-btn");
+    button.disabled=true;
+    output.textContent="جارٍ اختبار WebAssembly الأساسي والذاكرة المحدودة...";
+    const started=performance.now();
+    try {
+      // Minimal baseline WebAssembly module: exported main() returns 42.
+      // It deliberately uses no SIMD, threads, imports or shared memory.
+      const bytes=new Uint8Array([
+        0x00,0x61,0x73,0x6d,0x01,0x00,0x00,0x00,
+        0x01,0x05,0x01,0x60,0x00,0x01,0x7f,
+        0x03,0x02,0x01,0x00,
+        0x07,0x08,0x01,0x04,0x6d,0x61,0x69,0x6e,0x00,0x00,
+        0x0a,0x06,0x01,0x04,0x00,0x41,0x2a,0x0b
+      ]);
+      const result=await WebAssembly.instantiate(bytes);
+      const answer=result.instance.exports.main();
+      if(answer!==42) throw new Error("نتيجة تنفيذ الوحدة غير متوقعة");
+      const memory=new WebAssembly.Memory({initial:16,maximum:64});
+      const view=new Uint8Array(memory.buffer);
+      for(let i=0;i<view.length;i+=4096) view[i]=(i/4096)&255;
+      const memoryOk=memory.buffer.byteLength===1024*1024 && view[4096]===1;
+      let checksum=0;
+      for(let i=0;i<100000;i++) checksum+=result.instance.exports.main();
+      const elapsed=(performance.now()-started).toFixed(1);
+      output.textContent="نجح اختبار WebAssembly الأساسي. تنفيذ الدالة: "+answer+"؛ الذاكرة الابتدائية: 1 MB؛ الحد الأقصى المسموح: 4 MB؛ اختبار الذاكرة: "+(memoryOk?"ناجح":"غير ناجح")+"؛ 100 ألف استدعاء: "+elapsed+" ms؛ checksum: "+checksum+". هذا يثبت تشغيل WASM الأساسي فقط، ولا يثبت تشغيل Android أو APK.";
+    } catch(error) {
+      output.textContent="فشل اختبار WebAssembly الأساسي: "+(error && error.message ? error.message : String(error));
+    } finally {
+      button.disabled=false;
+    }
+  });
   $("#apk-file").addEventListener("change", async (event) => {
     const file=event.target.files && event.target.files[0];
     const output=$("#apk-result");
