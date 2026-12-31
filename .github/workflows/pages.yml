@@ -20,6 +20,57 @@ jobs:
     steps:
       - name: تنزيل ملفات المشروع
         uses: actions/checkout@v4
+      - name: تنزيل NekoDroid من إصدار مثبت
+        uses: actions/checkout@v4
+        with:
+          repository: nishal21/NekoDroid
+          ref: d91dcebae4fbf806c3b94245cea39004fbbf9b72
+          path: nekodroid-src
+          persist-credentials: false
+      - name: إعداد Rust لبناء WebAssembly
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: إعداد Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nekodroid-src/package-lock.json
+      - name: تثبيت wasm-pack
+        uses: taiki-e/install-action@wasm-pack
+      - name: بناء محرك NekoDroid للمجلد الفرعي
+        working-directory: nekodroid-src
+        run: |
+          npm ci
+          npm run build -- --base=/EHE-Android-Lite/nekodroid/
+      - name: ضبط Service Worker ونسخ المحرك إلى الموقع
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          base = "/EHE-Android-Lite/nekodroid/"
+          dist = Path("nekodroid-src/dist")
+          js_files = list((dist / "assets").glob("*.js"))
+          assert len(js_files) == 1, f"expected one JS bundle, found {len(js_files)}"
+          js_path = js_files[0]
+          js = js_path.read_text(encoding="utf-8")
+          old_registration = 'navigator.serviceWorker.register("/neko-sw.js")'
+          new_registration = 'navigator.serviceWorker.register("' + base + 'neko-sw.js")'
+          assert old_registration in js, "upstream service-worker registration string changed"
+          js_path.write_text(js.replace(old_registration, new_registration), encoding="utf-8")
+          sw_path = dist / "neko-sw.js"
+          sw = sw_path.read_text(encoding="utf-8")
+          sw = sw.replace('path === "/" || path === "/index.html" || path === "/neko-sw.js"',
+                          'path === "' + base + '" || path === "' + base + 'index.html" || path === "' + base + 'neko-sw.js"')
+          sw_path.write_text(sw, encoding="utf-8")
+          target = Path("nekodroid")
+          if target.exists():
+              shutil.rmtree(target)
+          shutil.copytree(dist, target)
+          shutil.copy2("nekodroid-src/testdata/hello.apk", target / "hello.apk")
+          print("NekoDroid deployed under /EHE-Android-Lite/nekodroid/")
+          PY
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
         with:
