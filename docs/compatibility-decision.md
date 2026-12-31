@@ -24,10 +24,10 @@ https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/
 
 Two APK fixtures from the pinned upstream repository have now been manually loaded and launched in the browser on the target Windows 10 32-bit PC:
 
-1. `counter.apk`: its Arabic counter interface appeared, and the user confirmed that the increment and reset controls worked. The user typed "Ahmed" into the name field, pressed Greet, and the app displayed "Hello, Ahmed!". This verifies the tested text-entry and greeting path.
+1. `counter.apk`: its Arabic counter interface appeared, and the user confirmed that the increment and reset controls worked. The user typed "Ahmed" into the name field, pressed Greet, and the app displayed "Hello, Ahmed!". This verifies the tested text-entry and greeting path. The user opened the Open stats screen, saw count and other statistics, then pressed Back and returned to the main counter screen. The name and greeting remained visible after returning, verifying the tested navigation path and retention of that visible UI state across the screen transition.
 2. `world.apk`: its World Notes interface appeared, showing "Hello from AndroidX" and a Tap control. Pressing Tap changed the visible text to "tapped", confirming that this tested click handler and UI update worked. The runtime logged warnings for stubbed AndroidX methods such as ViewCompat window-insets handling, EdgeToEdge.enable, and Fragment lifecycle callbacks. The warnings did not prevent the test screen or the tested interaction. Full behavior of those APIs and all lifecycle paths has not been verified.
 
-This is genuine APK execution evidence for these two fixtures, including a basic text-entry path. It is not evidence that arbitrary Android applications are supported.
+This is genuine APK execution evidence for these two fixtures, including a basic text-entry path and one tested forward/back navigation path. It is not evidence that arbitrary Android applications are supported.
 
 ## Current compatibility boundary
 
@@ -54,8 +54,8 @@ WasmDroid has a permissive MIT license, but its Android system image and resourc
 
 Expand compatibility incrementally, using the known-good fixtures:
 
-1. Test navigation between screens and Back behavior.
-2. Test basic data persistence across app reloads.
+1. Test whether app data persists across a full browser page reload and APK relaunch.
+2. Test additional navigation and lifecycle behavior.
 3. Add support only for specific missing Dalvik opcodes or Android framework APIs revealed by reproducible test failures.
 4. Add diagnostics that show the exact APK parsing or runtime failure rather than a generic load error.
 5. Measure browser memory and responsiveness on the target machine; do not assume that a larger APK will fit.
