@@ -21,6 +21,16 @@ The first milestone provides:
 ## Hardware target
 Initial target: Windows 10, 32-bit PC, 4 GB RAM and legacy integrated graphics. Actual compatibility depends on the browser build and available address space; the prototype reports browser features but cannot reliably infer the operating system's bitness.
 
+## Target hardware assessment
+
+The currently tested target is an Intel Pentium Dual-Core T3200 (2 cores, 2.00 GHz), Windows 10 32-bit, 4 GB installed RAM, legacy Intel integrated graphics, and a browser reporting about 2 GB of device memory. The processor itself supports Intel 64 and older SSE-family instructions, but not modern AVX-class features; the installed 32-bit Windows environment remains a separate constraint.
+
+The browser reports WebAssembly, Web Workers, WebGL 2, IndexedDB, File API and HTTPS as available. Its SIMD and SharedArrayBuffer checks report unavailable. These are optional acceleration/concurrency capabilities, not proof that basic WebAssembly cannot run. The app now labels them as optional.
+
+This target is too constrained for a conventional full Android virtual machine. The next engineering milestone is a controlled browser-runtime proof of concept, not a promise to run arbitrary APKs. Any candidate must be tested without SIMD, without shared-memory threads, within a conservative memory budget, and with an actual sample APK.
+
+See [the compatibility decision](docs/compatibility-decision.md) for the candidate assessment and licensing constraints.
+
 ## Runtime research
 Candidate runtimes include TinyDroid WebAssembly and WasmDroid. They differ in architecture, memory requirements and licensing. No runtime is bundled at this stage. TinyDroid's non-commercial license needs careful review before any redistribution or integration into a public EHE product; WasmDroid's MIT license is more permissive, but its memory footprint may be unsuitable for this target.
 
