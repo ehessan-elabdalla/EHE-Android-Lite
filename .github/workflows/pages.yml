@@ -44,10 +44,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: إعداد Android SDK
-        uses: android-actions/setup-android@v3
+      - name: استخدام Android SDK المثبت على خادم GitHub
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: تثبيت Android SDK Platform وBuild Tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
       - name: تجهيز تطبيق عدّاد يحفظ بياناته فعلياً
         run: |
           python3 scripts/patch-counter-prefs.py
