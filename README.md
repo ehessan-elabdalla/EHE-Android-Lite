@@ -2,7 +2,7 @@
 
 A browser-based Android compatibility laboratory for low-resource PCs. It currently bundles a pinned NekoDroid WebAssembly build and can run a narrow class of APKs through its Dalvik HLE compatibility layer.
 
-> **Current status:** APK execution is demonstrated with the bundled `counter.apk` fixture. This is a limited compatibility proof, not a full Android emulator and not support for arbitrary APKs.
+> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. The counter controls responded, and the World Notes AndroidX-based UI appeared. This is a limited compatibility proof, not a full Android emulator or support for arbitrary APKs.
 
 ## Goals
 - Run in a browser without installing a desktop emulator.
@@ -15,8 +15,13 @@ A browser-based Android compatibility laboratory for low-resource PCs. It curren
 The deployed runtime is NekoDroid, pinned to upstream revision `d91dcebae4fbf806c3b94245cea39004fbbf9b72` and built as WebAssembly for GitHub Pages.
 
 - Demo: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/
-- Known-good test APK: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/counter.apk
-- The counter APK was manually loaded and launched in the browser; its Arabic UI appeared and its increment/reset controls worked in the user's test.
+- Test APK: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/counter.apk
+- AndroidX test APK: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/world.apk
+
+### Manually confirmed on the target PC
+- `counter.apk`: loaded and launched; Arabic UI appeared; increment and reset controls worked.
+- `world.apk`: loaded and launched; the World Notes UI appeared with a "Hello from AndroidX" label and a Tap control.
+- During the World Notes run, the runtime logged stubbed calls including `ViewCompat.setOnApplyWindowInsetsListener`, `EdgeToEdge.enable`, and Fragment lifecycle callbacks. These warnings did not prevent this test screen from appearing. They do not prove those APIs are fully implemented or that every interaction/lifecycle path works.
 
 NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating system. It runs selected APKs without booting full AOSP/ART.
 
@@ -28,24 +33,26 @@ NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating s
 - Only a limited subset of Dalvik opcodes and Android framework APIs is implemented.
 - APKs that depend on unsupported framework calls, native code, complex services, or modern Android platform behavior may fail or render incompletely.
 
-A successful counter fixture does not establish compatibility with ordinary production apps. Each new compatibility class must be tested with a real APK and documented.
+Two small fixtures working does not establish compatibility with ordinary production apps. Each new compatibility class must be tested with a real APK and documented.
 
 ## Hardware target
 Initial target: Windows 10 32-bit, Intel Pentium Dual-Core T3200 (2 cores, 2.00 GHz), 4 GB installed RAM and legacy Intel integrated graphics. The browser reported WebAssembly, Web Workers, WebGL 2, IndexedDB, File API and HTTPS as available, while SIMD and SharedArrayBuffer were unavailable.
 
-The browser build has already loaded and run the small counter APK on this machine. Performance and memory headroom for larger APKs remain unverified. The project should retain conservative memory use and avoid requiring SIMD or shared-memory threads.
+Both small test APKs have run on this machine. Performance and memory headroom for larger APKs remain unverified. The project should retain conservative memory use and avoid requiring SIMD or shared-memory threads.
 
 See [the compatibility decision](docs/compatibility-decision.md) for the target assessment and next engineering priorities.
 
 ## Build and deployment
-GitHub Actions builds the pinned NekoDroid source and deploys it to GitHub Pages. The workflow also copies the known-good `counter.apk` fixture into the published `nekodroid/` directory.
+GitHub Actions builds the pinned NekoDroid source and deploys it to GitHub Pages. The workflow copies the `counter.apk` and `world.apk` fixtures into the published `nekodroid/` directory.
 
-Workflow: `.github/workflows/pages.yml`
+Workflows:
+- `.github/workflows/pages.yml`
+- `.github/workflows/nekodroid-proof.yml`
 
 ## Roadmap
-1. Keep the known-good counter APK as a regression test.
-2. Add automated APK load/launch smoke tests to CI where the upstream runtime exposes testable hooks.
-3. Test additional small APKs covering common Android widgets, text input, navigation, storage and lifecycle behavior.
+1. Keep both known-good fixtures as regression references.
+2. Test common interactions in the AndroidX fixture, including the Tap control.
+3. Test additional small APKs covering text input, navigation, storage and lifecycle behavior.
 4. Improve framework/API coverage based on reproducible failures.
 5. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
 6. Add a clear compatibility report and APK diagnostics to the UI.
