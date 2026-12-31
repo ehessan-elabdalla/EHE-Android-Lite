@@ -12,12 +12,12 @@
   ]);
   const checks = [
     ["WebAssembly", () => typeof WebAssembly === "object", "أساسي لتشغيل محرك WASM"],
-    ["WebAssembly SIMD", () => { try { return typeof WebAssembly === "object" && WebAssembly.validate(simdModule); } catch (_) { return false; } }, "اختبار فعلي لوحدة WASM تستخدم تعليمات SIMD"],
+    ["WebAssembly SIMD", () => { try { return typeof WebAssembly === "object" && WebAssembly.validate(simdModule); } catch (_) { return false; } }, "تسريع اختياري؛ عدم توفره لا يمنع تشغيل WASM الأساسي"],
     ["Web Workers", () => typeof Worker !== "undefined", "لتنفيذ المهام بعيداً عن واجهة المستخدم"],
     ["WebGL 2", () => { const c=document.createElement("canvas"); return !!c.getContext("webgl2"); }, "مهم للرسوميات؛ توفره لا يضمن سرعة البطاقة"],
     ["IndexedDB", () => "indexedDB" in window, "للتخزين المحلي"],
     ["File API", () => typeof File !== "undefined" && typeof FileReader !== "undefined", "لقراءة APK محلياً"],
-    ["SharedArrayBuffer", () => typeof SharedArrayBuffer !== "undefined" && window.crossOriginIsolated === true, "يتطلب عزل cross-origin؛ ليس شرطاً لكل محركات WASM"],
+    ["SharedArrayBuffer", () => typeof SharedArrayBuffer !== "undefined" && window.crossOriginIsolated === true, "مطلوب لبعض أوضاع تعدد الخيوط فقط؛ ليس شرطاً لتشغيل WASM الأساسي"],
     ["Secure context", () => window.isSecureContext, "HTTPS أو localhost مطلوب لبعض الميزات"]
   ];
   function runChecks() {
