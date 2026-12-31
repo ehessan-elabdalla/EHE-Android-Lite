@@ -2,7 +2,7 @@
 
 A browser-based Android compatibility laboratory for low-resource PCs. It currently bundles a pinned NekoDroid WebAssembly build and can run a narrow class of APKs through its Dalvik HLE compatibility layer.
 
-> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. The counter controls responded, and the World Notes AndroidX-based UI appeared. This is a limited compatibility proof, not a full Android emulator or support for arbitrary APKs.
+> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. The counter controls responded, and the World Notes AndroidX-based UI appeared and its Tap button changed the displayed text to "tapped". This is a limited compatibility proof, not a full Android emulator or support for arbitrary APKs.
 
 ## Goals
 - Run in a browser without installing a desktop emulator.
@@ -20,8 +20,8 @@ The deployed runtime is NekoDroid, pinned to upstream revision `d91dcebae4fbf806
 
 ### Manually confirmed on the target PC
 - `counter.apk`: loaded and launched; Arabic UI appeared; increment and reset controls worked.
-- `world.apk`: loaded and launched; the World Notes UI appeared with a "Hello from AndroidX" label and a Tap control.
-- During the World Notes run, the runtime logged stubbed calls including `ViewCompat.setOnApplyWindowInsetsListener`, `EdgeToEdge.enable`, and Fragment lifecycle callbacks. These warnings did not prevent this test screen from appearing. They do not prove those APIs are fully implemented or that every interaction/lifecycle path works.
+- `world.apk`: loaded and launched; the World Notes UI appeared with a "Hello from AndroidX" label and a Tap control. Pressing Tap changed the visible text to "tapped", confirming a working click handler and UI update.
+- During the World Notes run, the runtime logged stubbed calls including `ViewCompat.setOnApplyWindowInsetsListener`, `EdgeToEdge.enable`, and Fragment lifecycle callbacks. These warnings did not prevent this test screen or its tested Tap interaction from working. They do not prove those APIs are fully implemented or that every interaction/lifecycle path works.
 
 NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating system. It runs selected APKs without booting full AOSP/ART.
 
@@ -51,8 +51,8 @@ Workflows:
 
 ## Roadmap
 1. Keep both known-good fixtures as regression references.
-2. Test common interactions in the AndroidX fixture, including the Tap control.
-3. Test additional small APKs covering text input, navigation, storage and lifecycle behavior.
+2. Test text input and keyboard handling in a small APK.
+3. Test navigation, storage and lifecycle behavior.
 4. Improve framework/API coverage based on reproducible failures.
 5. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
 6. Add a clear compatibility report and APK diagnostics to the UI.
