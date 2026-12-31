@@ -142,23 +142,18 @@ paint_replacement = """      syncBim();
 
     const refresh ="""
 js = js.replace(paint_end, paint_replacement, 1)
-refresh_old = """    const refresh = (fn: () => string) => {
-      try {
-        paint(fn());
-      } catch (e) {
-        addLog(\`APK event error: \${e}\`, 'system');
-      }
-    };"""
+refresh_pattern = r"    const refresh = \(fn: \(\) => string\) => \{\s*try \{\s*paint\(fn\(\)\);\s*\} catch \(e\) \{\s*addLog\(`APK event error: \$\{e\}`, 'system'\);\s*\}\s*\};"
 refresh_new = """    const refresh = async (fn: () => string) => {
       try {
         paint(fn());
         await persistPrefs();
       } catch (e) {
-        addLog(\`APK event error: \${e}\`, 'system');
+        addLog(String(e), 'system');
       }
     };"""
-assert js.count(refresh_old) == 1
-js = js.replace(refresh_old, refresh_new, 1)
+js, refresh_count = re.subn(refresh_pattern, refresh_new, js, count=1)
+assert refresh_count == 1, "refresh implementation changed"
+
 pattern = r"    const openApk = \(bytes: Uint8Array, name: string\) => \{.*?\n    \};"
 replacement = """    const openApk = async (bytes: Uint8Array, name: string) => {
       bim?.stop();
