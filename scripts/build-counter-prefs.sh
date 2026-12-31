@@ -15,7 +15,7 @@ javac -nowarn -Xlint:-options --release 8 -classpath "$ANDROID_JAR" \
   -d "$OUT/classes" "\${SOURCES[@]}"
 mapfile -t CLASSES < <(find "$OUT/classes" -type f -name '*.class' | sort)
 "$BT/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$OUT/dex" "\${CLASSES[@]}"
-cp "$OUT/base.apk" nekodroid/counter-prefs.apk
-(cd "$OUT/dex" && zip -q -j "$GITHUB_WORKSPACE/nekodroid/counter-prefs.apk" classes.dex)
-test -s nekodroid/counter-prefs.apk
+cp "$OUT/base.apk" "$RUNNER_TEMP/counter-prefs.apk"
+(cd "$OUT/dex" && zip -q -j "$RUNNER_TEMP/counter-prefs.apk" classes.dex)
+test -s "$RUNNER_TEMP/counter-prefs.apk"
 echo "Built SharedPreferences test APK: $(stat -c%s nekodroid/counter-prefs.apk) bytes"
