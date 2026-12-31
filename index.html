@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="مختبر توافق أندرويد خفيف يعمل داخل المتصفح">
+  <title>EHE Android Lite</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div><p class="eyebrow">مشروع تجريبي مفتوح المصدر</p><h1>EHE Android Lite</h1><p class="sub">مختبر أندرويد خفيف داخل المتصفح</p></div>
+      <span class="status-pill"><i></i> مرحلة التأسيس</span>
+    </header>
+
+    <section class="intro panel">
+      <div>
+        <p class="eyebrow">أهلاً بك</p>
+        <h2>اختبر جهازك قبل تشغيل محرك أندرويد</h2>
+        <p>نبدأ بفحص قدرات المتصفح والذاكرة والرسوميات، ثم نختار محركاً حقيقياً يناسب الأجهزة القديمة.</p>
+        <button id="check-btn" class="primary">إعادة فحص الجهاز</button>
+      </div>
+      <div class="device-art" aria-hidden="true"><div class="screen"><span>ANDROID</span><b>Lite</b><small>Browser Runtime Lab</small></div></div>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">01 / التوافق</p><h2>نتائج فحص المتصفح</h2></div><span id="checked-at" class="muted">لم يتم الفحص بعد</span></section>
+    <section id="checks" class="checks" aria-live="polite">
+      <article class="check-card"><span class="dot pending"></span><div><b>WebAssembly</b><p>بانتظار الفحص</p></div></article>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">02 / ملف التطبيق</p><h2>اختيار ملف APK</h2></div></section>
+    <section class="panel apk-panel">
+      <label class="drop" for="apk-file"><span class="upload-icon">↑</span><b>اختر ملف APK من جهازك</b><small>يتم فحص الملف محلياً داخل المتصفح ولا يتم رفعه إلى أي خادم.</small><input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+      <div id="apk-result" class="apk-result" aria-live="polite">لم يتم اختيار ملف.</div>
+      <p class="notice"><strong>تنبيه:</strong> اختيار الملف يفحص بياناته الأولية فقط. تشغيل تطبيقات APK غير متاح في هذه النسخة، ولن نعرض نجاحاً وهمياً.</p>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">03 / خطة التطوير</p><h2>مراحل المشروع</h2></div></section>
+    <section class="roadmap panel">
+      <div class="step done"><span>✓</span><div><b>الأساس والواجهة</b><small>تم إنشاء النسخة الأولية</small></div><em>منجز</em></div>
+      <div class="step active"><span>2</span><div><b>اختبار محرك WebAssembly</b><small>قياس الأداء والذاكرة على الأجهزة القديمة</small></div><em>التالي</em></div>
+      <div class="step"><span>3</span><div><b>تشغيل APK فعلياً</b><small>بعد اعتماد محرك متوافق وترخيصه</small></div><em>لاحقاً</em></div>
+    </section>
+    <footer> EHE Android Lite <span>·</span> لا تثبيت، لا رفع ملفات، ولا خدمات مدفوعة تلقائياً.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
