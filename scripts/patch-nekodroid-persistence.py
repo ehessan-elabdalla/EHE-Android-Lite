@@ -124,15 +124,19 @@ js = js.replace(paint_marker, "    let lastPrefsSnapshot = '';\n\n" + paint_mark
 paint_end = "      syncBim();\n    };\n\n    const refresh ="
 assert js.count(paint_end) == 1
 paint_replacement = """      syncBim();
-      const snapshot = apk_prefs_export();
-      if (snapshot !== lastPrefsSnapshot) {
-        lastPrefsSnapshot = snapshot;
-        try {
-          const packageName = (JSON.parse(get_apk_info()) as { package?: string }).package;
-          if (packageName) void writeSavedPrefs(packageName, snapshot).catch((e) => addLog(String(e), 'system'));
-        } catch (e) {
-          addLog(String(e), 'system');
+    };
+
+    const persistPrefs = async () => {
+      try {
+        const packageName = (JSON.parse(get_apk_info()) as { package?: string }).package;
+        const snapshot = apk_prefs_export();
+        if (packageName && snapshot !== lastPrefsSnapshot) {
+          await writeSavedPrefs(packageName, snapshot);
+          lastPrefsSnapshot = snapshot;
+          addLog('SharedPreferences saved locally.', 'success');
         }
+      } catch (e) {
+        addLog('SharedPreferences save failed: ' + String(e), 'system');
       }
     };
 
@@ -168,6 +172,7 @@ replacement = """    const openApk = async (bytes: Uint8Array, name: string) => 
         addLog(String(e), 'system');
       }
       paint(apk_ui());
+      await persistPrefs();
       addLog(launched ? 'Running ' + name : 'Launch failed for ' + name, launched ? 'success' : 'system');
     };"""
 js, count = re.subn(pattern, replacement, js, count=1, flags=re.S)
