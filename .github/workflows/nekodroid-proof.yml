@@ -1,0 +1,64 @@
+name: اختبار بناء NekoDroid WebAssembly
+
+on:
+  push:
+    paths:
+      - ".github/workflows/nekodroid-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nekodroid-proof
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تنزيل مشروع EHE Android Lite
+        uses: actions/checkout@v4
+
+      - name: تنزيل NekoDroid من إصدار مثبت
+        uses: actions/checkout@v4
+        with:
+          repository: nishal21/NekoDroid
+          ref: d91dcebae4fbf806c3b94245cea39004fbbf9b72
+          path: nekodroid
+          persist-credentials: false
+
+      - name: إعداد Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: إعداد Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nekodroid/package-lock.json
+
+      - name: تثبيت wasm-pack
+        uses: taiki-e/install-action@wasm-pack
+
+      - name: تثبيت تبعيات الواجهة
+        working-directory: nekodroid
+        run: npm ci
+
+      - name: اختبار Rust
+        working-directory: nekodroid
+        run: cargo test --lib
+
+      - name: بناء WebAssembly والواجهة
+        working-directory: nekodroid
+        run: npm run build
+
+      - name: حفظ نسخة البناء للاختبار
+        uses: actions/upload-artifact@v4
+        with:
+          name: nekodroid-browser-proof
+          path: nekodroid/dist/
+          if-no-files-found: error
+          retention-days: 7
