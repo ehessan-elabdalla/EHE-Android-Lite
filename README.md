@@ -1,48 +1,54 @@
 # EHE Android Lite
 
-A browser-based Android compatibility laboratory designed to evaluate lightweight Android runtimes on low-resource PCs.
+A browser-based Android compatibility laboratory for low-resource PCs. It currently bundles a pinned NekoDroid WebAssembly build and can run a narrow class of APKs through its Dalvik HLE compatibility layer.
 
-> **Current status:** foundation / capability diagnostics only. This project does not yet execute APK files. Selecting an APK is not the same as running it.
+> **Current status:** APK execution is demonstrated with the bundled `counter.apk` fixture. This is a limited compatibility proof, not a full Android emulator and not support for arbitrary APKs.
 
 ## Goals
-- Run in a modern browser without installing a desktop emulator.
-- Measure browser capabilities before loading a heavy runtime.
+- Run in a browser without installing a desktop emulator.
 - Prioritize low memory use and graceful failure on older PCs.
-- Never silently send APK files to a server or paid service.
-- Integrate a real Android runtime only after compatibility and licensing review.
+- Keep APK processing local in the browser; do not silently upload APKs.
+- Use free/open-source components and avoid paid fallbacks or unexpected charges.
+- Expand APK compatibility through measured, reproducible tests.
 
-## Current prototype
-The first milestone provides:
-- Arabic-first responsive interface.
-- Browser capability checks (WebAssembly, WebGL2, workers, storage and related features).
-- Local APK file selection and basic file metadata inspection. The APK stays in the browser.
-- Clear status messages that distinguish inspection from execution.
+## Current runtime
+The deployed runtime is NekoDroid, pinned to upstream revision `d91dcebae4fbf806c3b94245cea39004fbbf9b72` and built as WebAssembly for GitHub Pages.
+
+- Demo: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/
+- Known-good test APK: https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/counter.apk
+- The counter APK was manually loaded and launched in the browser; its Arabic UI appeared and its increment/reset controls worked in the user's test.
+
+NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating system. It runs selected APKs without booting full AOSP/ART.
+
+## Known limitations
+- No general support for arbitrary Play Store APKs.
+- No multidex support guarantee.
+- No JNI or native `.so` library execution.
+- No Google Play Services, Binder-complete Android framework, zygote, ART JIT/AOT, or full SurfaceFlinger.
+- Only a limited subset of Dalvik opcodes and Android framework APIs is implemented.
+- APKs that depend on unsupported framework calls, native code, complex services, or modern Android platform behavior may fail or render incompletely.
+
+A successful counter fixture does not establish compatibility with ordinary production apps. Each new compatibility class must be tested with a real APK and documented.
 
 ## Hardware target
-Initial target: Windows 10, 32-bit PC, 4 GB RAM and legacy integrated graphics. Actual compatibility depends on the browser build and available address space; the prototype reports browser features but cannot reliably infer the operating system's bitness.
+Initial target: Windows 10 32-bit, Intel Pentium Dual-Core T3200 (2 cores, 2.00 GHz), 4 GB installed RAM and legacy Intel integrated graphics. The browser reported WebAssembly, Web Workers, WebGL 2, IndexedDB, File API and HTTPS as available, while SIMD and SharedArrayBuffer were unavailable.
 
-## Target hardware assessment
+The browser build has already loaded and run the small counter APK on this machine. Performance and memory headroom for larger APKs remain unverified. The project should retain conservative memory use and avoid requiring SIMD or shared-memory threads.
 
-The currently tested target is an Intel Pentium Dual-Core T3200 (2 cores, 2.00 GHz), Windows 10 32-bit, 4 GB installed RAM, legacy Intel integrated graphics, and a browser reporting about 2 GB of device memory. The processor itself supports Intel 64 and older SSE-family instructions, but not modern AVX-class features; the installed 32-bit Windows environment remains a separate constraint.
+See [the compatibility decision](docs/compatibility-decision.md) for the target assessment and next engineering priorities.
 
-The browser reports WebAssembly, Web Workers, WebGL 2, IndexedDB, File API and HTTPS as available. Its SIMD and SharedArrayBuffer checks report unavailable. These are optional acceleration/concurrency capabilities, not proof that basic WebAssembly cannot run. The app now labels them as optional.
+## Build and deployment
+GitHub Actions builds the pinned NekoDroid source and deploys it to GitHub Pages. The workflow also copies the known-good `counter.apk` fixture into the published `nekodroid/` directory.
 
-This target is too constrained for a conventional full Android virtual machine. The next engineering milestone is a controlled browser-runtime proof of concept, not a promise to run arbitrary APKs. Any candidate must be tested without SIMD, without shared-memory threads, within a conservative memory budget, and with an actual sample APK.
-
-See [the compatibility decision](docs/compatibility-decision.md) for the candidate assessment and licensing constraints.
-
-## Runtime research
-Candidate runtimes include TinyDroid WebAssembly and WasmDroid. They differ in architecture, memory requirements and licensing. No runtime is bundled at this stage. TinyDroid's non-commercial license needs careful review before any redistribution or integration into a public EHE product; WasmDroid's MIT license is more permissive, but its memory footprint may be unsuitable for this target.
-
-## Run locally
-Serve this folder over HTTP (or publish it using GitHub Pages), then open `index.html`. Some browser APIs require a secure context (HTTPS or localhost).
+Workflow: `.github/workflows/pages.yml`
 
 ## Roadmap
-1. Browser and device capability diagnostics.
-2. Benchmark a real WebAssembly runtime on the target browser.
-3. Decide runtime based on APK compatibility, memory use and license.
-4. Add actual APK installation/execution only when the selected runtime supports it.
-5. Add persistence and GitHub Pages deployment.
+1. Keep the known-good counter APK as a regression test.
+2. Add automated APK load/launch smoke tests to CI where the upstream runtime exposes testable hooks.
+3. Test additional small APKs covering common Android widgets, text input, navigation, storage and lifecycle behavior.
+4. Improve framework/API coverage based on reproducible failures.
+5. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
+6. Add a clear compatibility report and APK diagnostics to the UI.
 
-## Privacy
-APK selection is processed locally in the page. This prototype does not upload selected files.
+## Privacy and cost
+APK files selected by the user are processed in the browser; the project does not intentionally upload them to a server. No paid runtime fallback, paid API, subscription or credit-based service is part of this project.
