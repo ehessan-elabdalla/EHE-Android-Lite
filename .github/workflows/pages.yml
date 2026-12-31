@@ -39,6 +39,19 @@ jobs:
           cache-dependency-path: nekodroid-src/package-lock.json
       - name: تثبيت wasm-pack
         uses: taiki-e/install-action@wasm-pack
+      - name: إعداد Java لبناء تطبيق الاختبار
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: إعداد Android SDK
+        uses: android-actions/setup-android@v3
+      - name: تثبيت Android SDK Platform وBuild Tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: تجهيز تطبيق عدّاد يحفظ بياناته فعلياً
+        run: |
+          python3 scripts/patch-counter-prefs.py
+          bash scripts/build-counter-prefs.sh
       - name: إضافة جسر SharedPreferences إلى IndexedDB
         run: python3 scripts/patch-nekodroid-persistence.py
       - name: بناء محرك NekoDroid للمجلد الفرعي
@@ -72,7 +85,8 @@ jobs:
           shutil.copytree(dist, target)
           shutil.copy2("nekodroid-src/testdata/apks/counter.apk", target / "counter.apk")
           shutil.copy2("nekodroid-src/testdata/apks/world.apk", target / "world.apk")
-          print("Deployed NekoDroid with counter.apk and world.apk fixtures.")
+          shutil.copy2(Path(__import__("os").environ["RUNNER_TEMP"]) / "counter-prefs.apk", target / "counter-prefs.apk")
+          print("Deployed NekoDroid with original fixtures and SharedPreferences counter-prefs.apk.")
           PY
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
