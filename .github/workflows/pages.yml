@@ -44,7 +44,7 @@ jobs:
         run: |
           npm ci
           npm run build -- --base=/EHE-Android-Lite/nekodroid/
-      - name: ضبط Service Worker ونسخ المحرك وملف APK متوافق
+      - name: ضبط Service Worker ونسخ ملفات APK التجريبية
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -68,11 +68,10 @@ jobs:
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(dist, target)
-          # hello.apk is a legacy fixture with a text manifest; the current APK
-          # runtime requires binary AndroidManifest.xml and a launcher activity.
-          # Ship the upstream counter fixture, covered by Session::load tests.
+          # Both APK fixtures are exercised by the upstream Rust APK runtime tests.
           shutil.copy2("nekodroid-src/testdata/apks/counter.apk", target / "counter.apk")
-          print("Deployed NekoDroid and compatible counter.apk under /EHE-Android-Lite/nekodroid/")
+          shutil.copy2("nekodroid-src/testdata/apks/world.apk", target / "world.apk")
+          print("Deployed NekoDroid with counter.apk and world.apk fixtures.")
           PY
       - name: تجهيز GitHub Pages
         uses: actions/configure-pages@v5
