@@ -12,7 +12,7 @@ Updated: 2026-12-31
 
 The processor is Intel 64-capable, but the installed Windows environment is 32-bit. The browser's SIMD and SharedArrayBuffer capabilities were reported unavailable. The runtime must therefore not depend on SIMD or shared-memory threads.
 
-## Runtime decision and proof
+## Runtime decision and execution evidence
 
 NekoDroid was selected for the first real APK proof because it is a Rust/WebAssembly ARMv7 emulator with a constrained Dalvik HLE APK runner and an MIT license.
 
@@ -22,9 +22,12 @@ Pinned upstream revision:
 The pinned NekoDroid build is deployed under:
 https://ehessan-elabdalla.github.io/EHE-Android-Lite/nekodroid/
 
-A known-good `counter.apk` fixture was deployed from the pinned upstream repository. On the target Windows 10 32-bit PC, the user loaded and launched the APK in the browser, saw its Arabic counter interface, and confirmed that the increment and reset controls worked.
+Two APK fixtures from the pinned upstream repository have now been manually loaded and launched in the browser on the target Windows 10 32-bit PC:
 
-This is a genuine APK execution proof for that fixture. It is not evidence that arbitrary Android applications are supported.
+1. `counter.apk`: its Arabic counter interface appeared, and the user confirmed that the increment and reset controls worked.
+2. `world.apk`: its World Notes interface appeared, showing "Hello from AndroidX" and a Tap control. The runtime logged warnings for stubbed AndroidX methods such as ViewCompat window-insets handling, EdgeToEdge.enable, and Fragment lifecycle callbacks. The warnings did not prevent the test UI from appearing. Full behavior of those APIs and all lifecycle paths has not been verified.
+
+This is genuine APK execution evidence for these two fixtures. It is not evidence that arbitrary Android applications are supported.
 
 ## Current compatibility boundary
 
@@ -49,10 +52,10 @@ WasmDroid has a permissive MIT license, but its Android system image and resourc
 
 ## Next engineering milestone
 
-Expand compatibility incrementally, using real APKs and preserving the known-good counter fixture:
+Expand compatibility incrementally, using the known-good fixtures:
 
-1. Establish repeatable regression checks for APK parsing, launch and interaction.
-2. Test a second small APK with a different UI/API profile before claiming broader compatibility.
+1. Confirm the World Notes Tap control changes the UI or produces an expected response.
+2. Test a small APK that exercises text input or navigation, not only static widgets.
 3. Add support only for specific missing Dalvik opcodes or Android framework APIs revealed by reproducible test failures.
 4. Add diagnostics that show the exact APK parsing or runtime failure rather than a generic load error.
 5. Measure browser memory and responsiveness on the target machine; do not assume that a larger APK will fit.
