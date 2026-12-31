@@ -55,6 +55,31 @@ jobs:
         working-directory: nekodroid
         run: npm run build -- --base=/EHE-Android-Lite/
 
+      - name: إصلاح مسار Service Worker لصفحة GitHub Pages
+        working-directory: nekodroid
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base = "/EHE-Android-Lite/"
+          assets = list(Path("dist/assets").glob("*.js"))
+          assert len(assets) == 1, f"expected one JS bundle, found {len(assets)}"
+          js_path = assets[0]
+          js = js_path.read_text(encoding="utf-8")
+          old = 'navigator.serviceWorker.register("/neko-sw.js")'
+          new = 'navigator.serviceWorker.register("/EHE-Android-Lite/neko-sw.js")'
+          assert old in js, "upstream service-worker registration string changed"
+          js_path.write_text(js.replace(old, new), encoding="utf-8")
+          sw_path = Path("dist/neko-sw.js")
+          sw = sw_path.read_text(encoding="utf-8")
+          sw = sw.replace('path === "/" || path === "/index.html" || path === "/neko-sw.js"',
+                          'path === "/EHE-Android-Lite/" || path === "/EHE-Android-Lite/index.html" || path === "/EHE-Android-Lite/neko-sw.js"')
+          sw_path.write_text(sw, encoding="utf-8")
+          assert 'register("/EHE-Android-Lite/neko-sw.js")' in js_path.read_text(encoding="utf-8")
+          assert 'path === "/EHE-Android-Lite/"' in sw_path.read_text(encoding="utf-8")
+          print("Service Worker paths patched for GitHub Pages project subpath")
+          PY
+
       - name: فحص ملف APK التجريبي
         working-directory: nekodroid
         run: |
