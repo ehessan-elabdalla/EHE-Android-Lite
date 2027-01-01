@@ -25,13 +25,16 @@ pub fn apk_webview_call(bridge_name: &str, method: &str, argument: &str) -> Stri
         if target == 0 { return String::new(); }
         let key_string = format!("{method}(Ljava/lang/String;)Ljava/lang/String;");
         let key_void = format!("{method}(Ljava/lang/String;)V");
+        let key_no_args = format!("{method}()V");
         let arg = rt.vm.heap.new_str(argument);
         let result = if rt.vm.has_app_method(target, &key_string) {
             rt.vm.call_virtual(target, &key_string, &[arg])
         } else if rt.vm.has_app_method(target, &key_void) {
             rt.vm.call_virtual(target, &key_void, &[arg])
+        } else if rt.vm.has_app_method(target, &key_no_args) {
+            rt.vm.call_virtual(target, &key_no_args, &[])
         } else {
-            rt.vm.fw.log('W', "WebView", &format!("Bridge method not found: {method}(String)"));
+            rt.vm.fw.log('W', "WebView", &format!("Bridge method not found: {method}"));
             return String::new();
         };
         match result {
