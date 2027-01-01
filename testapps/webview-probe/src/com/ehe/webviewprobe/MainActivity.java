@@ -30,6 +30,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void callbackFromJava(String callbackName) {
+            web.evaluateJavascript("window." + callbackName + "('CALLBACK_OK')", null);
+        }
+
+        @JavascriptInterface
         public void evaluateFromJava() {
             web.evaluateJavascript(
                 "document.getElementById('heading').textContent='Java evaluated JavaScript';" +
@@ -64,6 +69,7 @@ public class MainActivity extends Activity {
             + "<h2 id='heading'>EHE WebView OK</h2>"
             + "<p id='status'>Local HTML loaded inside Android WebView.</p>"
             + "<button style='display:block;margin:6px 0;padding:8px;font-weight:bold' onclick='runTypedBridge()'>TEST 1: Typed multi-argument bridge</button>"
+            + "<button style='display:block;margin:6px 0;padding:8px' onclick='runCallbackBridge()'>TEST 2: Java async callback → JavaScript</button>"
             + "<button style='display:block;margin:6px 0' onclick='runBridge()'>Test JavaScript → Java</button>"
             + "<button style='display:block;margin:6px 0' onclick='EHEBridge.evaluateFromJava()'>Test Java → JavaScript + ValueCallback</button>"
             + "<script>function runBridge(){"
@@ -77,6 +83,10 @@ public class MainActivity extends Activity {
             + "document.getElementById('heading').textContent=(value==='Arabic UTF-8 ✓|42|true' && positive)?'Typed bridge passed':'Typed bridge failed';"
             + "document.getElementById('status').textContent=value+'; boolean='+positive;"
             + "}catch(error){document.getElementById('status').textContent='Typed bridge error: '+error;}}"
+            + "function runCallbackBridge(){window.onNativeCallback=function(value){"
+            + "document.getElementById('heading').textContent=value==='CALLBACK_OK'?'Async callback passed':'Async callback failed';"
+            + "document.getElementById('status').textContent='Java callback returned: '+value;};"
+            + "EHEBridge.callbackFromJava('onNativeCallback');}"
             + "</script></body></html>";
         web.loadData(html, "text/html", "UTF-8");
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
