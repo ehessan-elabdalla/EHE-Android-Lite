@@ -96,7 +96,7 @@ src = src.replace("  apk_files,\n", "  apk_files,\n  apk_webview_call,\n", 1)
 needle = "    await init();\n    init_emulator(128);"
 handler = '''    await init();
     window.addEventListener('message', (event: MessageEvent) => {
-      const data = event.data as { type?: string; id?: number; bridge?: string; method?: string; argument?: string } | null;
+      const data = event.data as { type?: string; id?: number; bridge?: string; method?: string; argument?: string; view?: number; result?: string } | null;
       if (event.origin !== window.location.origin || !data || data.type !== 'neko-bridge-call') return;
       if (!Number.isSafeInteger(data.id) || typeof data.bridge !== 'string' ||
           typeof data.method !== 'string' || typeof data.argument !== 'string') return;
