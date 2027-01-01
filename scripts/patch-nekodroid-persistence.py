@@ -154,6 +154,14 @@ refresh_new = """    const refresh = async (fn: () => string) => {
 js, refresh_count = re.subn(refresh_pattern, refresh_new, js, count=1)
 assert refresh_count == 1, "refresh implementation changed"
 
+edit_old = "        input.addEventListener('input', () => apk_input(n.h, input.value));"
+edit_new = """        input.addEventListener('input', () => {
+          apk_input(n.h, input.value);
+          void persistPrefs();
+        });"""
+assert js.count(edit_old) == 1, "APK text input listener changed"
+js = js.replace(edit_old, edit_new, 1)
+
 pattern = r"    const openApk = \(bytes: Uint8Array, name: string\) => \{.*?\n    \};"
 replacement = """    const openApk = async (bytes: Uint8Array, name: string) => {
       bim?.stop();
