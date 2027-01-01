@@ -20,6 +20,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String typedArguments(String label, int count, boolean enabled) {
+            return label + "|" + count + "|" + enabled;
+        }
+
+        @JavascriptInterface
+        public boolean isPositive(int value) {
+            return value > 0;
+        }
+
+        @JavascriptInterface
         public void evaluateFromJava() {
             web.evaluateJavascript(
                 "document.getElementById('heading').textContent='Java evaluated JavaScript';" +
@@ -54,14 +64,20 @@ public class MainActivity extends Activity {
             + "<h2 id='heading'>EHE WebView OK</h2>"
             + "<p id='status'>Local HTML loaded inside Android WebView.</p>"
             + "<button onclick='runBridge()'>Test JavaScript → Java</button>"
+            + "<button onclick='runTypedBridge()'>Test typed multi-argument bridge</button>"
             + "<button onclick='EHEBridge.evaluateFromJava()'>Test Java → JavaScript + ValueCallback</button>"
             + "<script>function runBridge(){"
-            + "document.getElementById('status').textContent='Calling Java...';"
-            + "EHEBridge.echo('bridge works').then(function(value){"
+            + "try{var value=EHEBridge.echo('bridge works');"
             + "document.getElementById('heading').textContent='Java bridge passed';"
             + "document.getElementById('status').textContent=value;"
-            + "}).catch(function(error){document.getElementById('status').textContent='Bridge error: '+error;});"
-            + "}</script></body></html>";
+            + "}catch(error){document.getElementById('status').textContent='Bridge error: '+error;}}"
+            + "function runTypedBridge(){try{"
+            + "var value=EHEBridge.typedArguments('Arabic UTF-8 ✓',42,true);"
+            + "var positive=EHEBridge.isPositive(7);"
+            + "document.getElementById('heading').textContent=(value==='Arabic UTF-8 ✓|42|true' && positive)?'Typed bridge passed':'Typed bridge failed';"
+            + "document.getElementById('status').textContent=value+'; boolean='+positive;"
+            + "}catch(error){document.getElementById('status').textContent='Typed bridge error: '+error;}}"
+            + "</script></body></html>";
         web.loadData(html, "text/html", "UTF-8");
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
