@@ -5,19 +5,47 @@ import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
+import android.webkit.ValueCallback;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private WebView web;
+    private TextView callbackStatus;
+
     public final class Bridge {
         @JavascriptInterface
         public String echo(String value) {
             return "JAVA:" + value;
+        }
+
+        @JavascriptInterface
+        public void evaluateFromJava() {
+            web.evaluateJavascript(
+                "document.getElementById('heading').textContent='Java evaluated JavaScript';" +
+                "document.getElementById('status').textContent='Java → JavaScript executed';" +
+                "'JS_RESULT_OK';",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        callbackStatus.setText("ValueCallback received: " + value);
+                    }
+                }
+            );
         }
     }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        WebView web = new WebView(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+
+        callbackStatus = new TextView(this);
+        callbackStatus.setText("ValueCallback: waiting for test");
+        root.addView(callbackStatus);
+
+        web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         web.addJavascriptInterface(new Bridge(), "EHEBridge");
@@ -25,7 +53,8 @@ public class MainActivity extends Activity {
             + "<body style='font-family:sans-serif;padding:20px;background:#f4f7fb'>"
             + "<h2 id='heading'>EHE WebView OK</h2>"
             + "<p id='status'>Local HTML loaded inside Android WebView.</p>"
-            + "<button id='test' onclick='runBridge()'>Test JavaScript ↔ Java</button>"
+            + "<button onclick='runBridge()'>Test JavaScript → Java</button>"
+            + "<button onclick='EHEBridge.evaluateFromJava()'>Test Java → JavaScript + ValueCallback</button>"
             + "<script>function runBridge(){"
             + "document.getElementById('status').textContent='Calling Java...';"
             + "EHEBridge.echo('bridge works').then(function(value){"
@@ -34,6 +63,7 @@ public class MainActivity extends Activity {
             + "}).catch(function(error){document.getElementById('status').textContent='Bridge error: '+error;});"
             + "}</script></body></html>";
         web.loadData(html, "text/html", "UTF-8");
-        setContentView(web);
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
     }
 }
