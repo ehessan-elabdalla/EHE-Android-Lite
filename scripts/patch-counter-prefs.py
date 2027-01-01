@@ -48,10 +48,10 @@ new = """        final CheckBox doubleMode = (CheckBox) findViewById(R.id.double
         doubleMode.setChecked(savedState.getBoolean("doubleMode", false));
         name.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
-                savedState.edit().putString("name", value.toString()).apply();
+            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable value) {
+                savedState.edit().putString("name", value.toString()).commit();
             }
-            @Override public void afterTextChanged(android.text.Editable value) {}
         });
         doubleMode.setOnCheckedChangeListener((button, checked) ->
             savedState.edit().putBoolean("doubleMode", checked).apply());
