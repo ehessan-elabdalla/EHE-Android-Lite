@@ -113,7 +113,7 @@ p = root / "src/main.ts"
 s = p.read_text(encoding="utf-8")
 import_needle = "  apk_files,\n"
 assert s.count(import_needle) == 1
-s = s.replace(import_needle, import_needle + "  apk_webview_take_evaluation,\\n  apk_webview_eval_result,\\n", 1)
+s = s.replace(import_needle, import_needle + "  apk_webview_take_evaluation,\n  apk_webview_eval_result,\n", 1)
 handler_start = """      if (event.origin !== window.location.origin || !data || data.type !== 'neko-bridge-call') return;
       if (!Number.isSafeInteger(data.id) || typeof data.bridge !== 'string' ||
           typeof data.method !== 'string' || typeof data.argument !== 'string') return;
