@@ -38,5 +38,27 @@ new = """    private void update() {
     }"""
 assert old in s
 s = s.replace(old, new, 1)
+
+# Persist and restore the name and double-count checkbox.
+old = """        final CheckBox doubleMode = (CheckBox) findViewById(R.id.double_mode);
+
+        Button inc"""
+new = """        final CheckBox doubleMode = (CheckBox) findViewById(R.id.double_mode);
+        name.setText(savedState.getString("name", ""));
+        doubleMode.setChecked(savedState.getBoolean("doubleMode", false));
+        name.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
+                savedState.edit().putString("name", value.toString()).apply();
+            }
+            @Override public void afterTextChanged(android.text.Editable value) {}
+        });
+        doubleMode.setOnCheckedChangeListener((button, checked) ->
+            savedState.edit().putBoolean("doubleMode", checked).apply());
+
+        Button inc"""
+assert old in s
+s = s.replace(old, new, 1)
+
 p.write_text(s, encoding="utf-8")
 print("Patched Neko Counter to persist count and tap total through Android SharedPreferences.")
