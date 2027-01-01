@@ -46,6 +46,8 @@ Both small test APKs have run on this machine. Performance and memory headroom f
 
 See [the compatibility decision](docs/compatibility-decision.md) for the target assessment and next engineering priorities.
 
+A static assessment of the supplied Prayer Times v26.60 APK is available in [the APK compatibility report](docs/prayer-times-v26.60-assessment.md). The reusable preflight scanner is `scripts/apk-preflight.py`; it does not execute APKs.
+
 ## Build and deployment
 GitHub Actions builds the pinned NekoDroid source and deploys it to GitHub Pages. The workflow copies the `counter.apk` and `world.apk` fixtures into the published `nekodroid/` directory.
 
