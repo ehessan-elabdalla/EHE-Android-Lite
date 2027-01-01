@@ -29,9 +29,9 @@ Two APK fixtures have been manually loaded and launched in the browser on the ta
 
 ### Full-reload persistence test
 
-After a full browser page reload and relaunch of `counter.apk`, the user observed the initial counter state again: count 0 and an empty name field. The previous in-app state was therefore not retained across this tested full reload.
+A dedicated `counter-prefs.apk` fixture was added to test the browser persistence bridge. After the latest fix, the user confirmed that the entered name appears again after a full browser reload and relaunch. The counter value and double-mode setting had also been observed surviving reload in the preceding test. This confirms persistence for the tested fixture and values in the tested browser profile; it does not yet prove complete Android filesystem or app-data compatibility for arbitrary APKs.
 
-This observation does not by itself identify the cause. Possibilities include the fixture not persisting these values, NekoDroid not implementing the relevant Android storage APIs, or the browser runtime not restoring an app data directory. Do not claim persistent Android app storage until a dedicated test proves it.
+The text watcher required the `afterTextChanged` callback because the pinned NekoDroid text-dispatch path invokes that callback. The fixture now commits the name preference there, and the browser input bridge exports the updated preferences to IndexedDB.
 
 ## Current compatibility boundary
 
