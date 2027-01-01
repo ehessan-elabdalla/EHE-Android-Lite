@@ -106,7 +106,17 @@ insert = '''    if !out.contains("id=\\"neko-evaluate\\"") {
 assert s.count(needle) == 1
 s = s.replace(needle, insert + needle, 1)
 p.write_text(s, encoding="utf-8")
-print("Added evaluateJavascript request/result plumbing.")
+
+# GitHub Pages project sites live below /<repository>/, not at the domain root.
+# Keep the synthetic iframe document under Vite's configured deployment base.
+ts = root / "src/main.ts"
+src = ts.read_text(encoding="utf-8")
+assert src.count('cache.put("/__neko_frame.html"') == 1
+assert src.count('frame.src = "/__neko_frame.html";') == 1
+src = src.replace('cache.put("/__neko_frame.html"', 'cache.put(import.meta.env.BASE_URL + "__neko_frame.html"', 1)
+src = src.replace('frame.src = "/__neko_frame.html";', 'frame.src = import.meta.env.BASE_URL + "__neko_frame.html";', 1)
+ts.write_text(src, encoding="utf-8")
+print("Added evaluateJavascript plumbing and fixed the GitHub Pages project-base iframe URL.")
 
 # Connect the browser iframe to the pending evaluateJavascript request/result exports.
 p = root / "src/main.ts"
