@@ -107,3 +107,45 @@ assert s.count(needle) == 1
 s = s.replace(needle, insert + needle, 1)
 p.write_text(s, encoding="utf-8")
 print("Added evaluateJavascript request/result plumbing.")
+
+# Connect the browser iframe to the pending evaluateJavascript request/result exports.
+p = root / "src/main.ts"
+s = p.read_text(encoding="utf-8")
+import_needle = "  apk_files,\\n"
+assert s.count(import_needle) == 1
+s = s.replace(import_needle, import_needle + "  apk_webview_take_evaluation,\\n  apk_webview_eval_result,\\n", 1)
+handler_start = """      if (event.origin !== window.location.origin || !data || data.type !== 'neko-bridge-call') return;
+      if (!Number.isSafeInteger(data.id) || typeof data.bridge !== 'string' ||
+          typeof data.method !== 'string' || typeof data.argument !== 'string') return;
+      const result = apk_webview_call(data.bridge, data.method, data.argument);"""
+handler_new = """      if (event.origin !== window.location.origin || !data) return;
+      if (data.type === 'neko-evaluate-js-result') {
+        if (typeof data.view !== 'number' || typeof data.result !== 'string') return;
+        apk_webview_eval_result(data.view, data.result);
+        paint(apk_ui());
+        return;
+      }
+      if (data.type !== 'neko-bridge-call') return;
+      if (!Number.isSafeInteger(data.id) || typeof data.bridge !== 'string' ||
+          typeof data.method !== 'string' || typeof data.argument !== 'string') return;
+      const result = apk_webview_call(data.bridge, data.method, data.argument);"""
+assert s.count(handler_start) == 1
+s = s.replace(handler_start, handler_new, 1)
+response_needle = """      (event.source as WindowProxy | null)?.postMessage({
+        type: 'neko-bridge-result', id: data.id, result
+      }, event.origin);"""
+response_new = response_needle + """
+      const pendingRaw = apk_webview_take_evaluation();
+      if (pendingRaw) {
+        try {
+          const pending = JSON.parse(pendingRaw) as { view: number; script: string };
+          (event.source as WindowProxy | null)?.postMessage({
+            type: 'neko-evaluate-js', view: pending.view, script: pending.script
+          }, event.origin);
+        } catch (error) {
+          addLog(`Invalid evaluateJavascript request: ${error}`, 'system');
+        }
+      }"""
+assert s.count(response_needle) == 1
+s = s.replace(response_needle, response_new, 1)
+p.write_text(s, encoding="utf-8")
