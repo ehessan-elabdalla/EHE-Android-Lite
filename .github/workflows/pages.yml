@@ -64,6 +64,8 @@ jobs:
         run: bash scripts/build-webview-probe.sh
       - name: إضافة جسر JavaScript إلى Java في WebView
         run: python3 scripts/patch-nekodroid-webview-bridge.py
+      - name: إضافة جسر evaluateJavascript ونتيجة ValueCallback
+        run: python3 scripts/patch-nekodroid-evaluate-js.py
       - name: إضافة جسر SharedPreferences إلى IndexedDB
         run: python3 scripts/patch-nekodroid-persistence.py
       - name: بناء محرك NekoDroid للمجلد الفرعي
