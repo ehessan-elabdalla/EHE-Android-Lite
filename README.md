@@ -2,7 +2,7 @@
 
 A browser-based Android compatibility laboratory for low-resource PCs. It currently bundles a pinned NekoDroid WebAssembly build and can run a narrow class of APKs through its Dalvik HLE compatibility layer.
 
-> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. Counter controls, text input, greeting response, statistics-screen navigation and Back navigation worked. The World Notes AndroidX-based UI appeared and its Tap button changed the displayed text to "tapped". A full browser reload followed by relaunching the counter fixture showed its initial state again: count 0 and an empty name field. Persistence across full reload is therefore not confirmed and did not survive this test.
+> **Current status:** Two small APK fixtures have been manually loaded and launched in the browser: `counter.apk` and `world.apk`. Counter controls, text input, greeting response, statistics-screen navigation and Back navigation worked. The World Notes AndroidX-based UI appeared and its Tap button changed the displayed text to "tapped". The dedicated counter preferences test now confirms that the counter state, double-mode setting and entered name survive a full browser reload and relaunch in the tested browser profile.
 
 ## Goals
 - Run in a browser without installing a desktop emulator.
