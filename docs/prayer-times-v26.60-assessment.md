@@ -31,7 +31,21 @@ These are string-level indicators, not proof that every code path is executed. T
 
 ## Comparison with the pinned NekoDroid runtime
 
-The current pinned NekoDroid framework maps a WebView class to a generic view kind, but its framework implementation does not provide the app-facing WebView methods detected in this APK, including `loadUrl`, `addJavascriptInterface`, or `evaluateJavascript`. Service start/stop/bind operations are currently handled as no-op return values in the framework dispatch path. This is a direct compatibility blocker for the app's native shell.
+Inspection of the pinned source shows that NekoDroid already has a partial WebView host:
+
+- `loadUrl`, `loadData`, and `loadDataWithBaseURL` populate an HTML view.
+- Local `file:///android_asset/...` content can be read from the APK archive.
+- The browser UI renders the HTML view in a sandboxed iframe.
+- `getSettings`, JavaScript-enabled setting calls, and basic WebView client setters have partial HLE handling.
+
+However, this is not a complete Android WebView implementation:
+
+- `addJavascriptInterface` records a bridge name/object, but the injected page bridge is currently a Proxy whose methods return `null`; calls do not reach Java methods.
+- `evaluateJavascript` currently returns without evaluating the supplied script or invoking its callback.
+- WebView navigation callbacks, storage/cookies, permissions, downloads, media, and origin/security behavior are incomplete.
+- Android service start/stop/bind operations are mostly no-op HLE paths, so background audio and alarm behavior are not established.
+
+Therefore, the WebView surface itself is not wholly absent; the missing JavaScript bridge and other Android APIs remain blockers for the prayer-times APK. A small regression APK is now being added to validate local HTML rendering and in-page JavaScript independently before implementing the bidirectional bridge.
 
 The APK's single DEX and lack of native libraries are favorable, but they do not compensate for the missing WebView bridge and Android service/receiver/alarm behavior.
 
@@ -41,9 +55,9 @@ Do not claim this APK is runnable in the current NekoDroid build. Do not add it 
 
 ## Recommended implementation order
 
-1. Add a WebView host surface with URL and HTML loading, back navigation, and a safe, explicit JavaScript bridge contract.
-2. Add a small WebView regression APK that loads local HTML and calls one JavaScript bridge method in each direction.
-3. Add browser-backed asset/file access needed by the app's local HTML and audio files.
+1. Build and run the WebView regression APK to verify local HTML rendering and in-page JavaScript.
+2. Implement a safe, explicit bidirectional JavaScript bridge and test calls in both directions.
+3. Extend browser-backed asset/file access for the app's local HTML and audio files.
 4. Add foreground-service and audio playback support with explicit lifecycle behavior.
 5. Add receiver/alarm scheduling only after the preceding layers have regression tests.
 6. Treat location, microphone/speech, downloads, and notifications as separate permission-gated features; never silently grant them.
