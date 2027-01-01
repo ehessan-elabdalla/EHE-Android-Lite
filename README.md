@@ -35,7 +35,7 @@ NekoDroid is a constrained Dalvik HLE runner, not a complete Android operating s
 - No Google Play Services, Binder-complete Android framework, zygote, ART JIT/AOT, or full SurfaceFlinger.
 - Only a limited subset of Dalvik opcodes and Android framework APIs is implemented.
 - APKs that depend on unsupported framework calls, native code, complex services, or modern Android platform behavior may fail or render incompletely.
-- Data persistence across a full browser reload has not been demonstrated.
+- Persistence has been demonstrated for the test fixture's counter value, double-mode setting and name; this does not establish general Android filesystem or app-data compatibility.
 
 Two small fixtures working does not establish compatibility with ordinary production apps. Each new compatibility class must be tested with a real APK and documented.
 
@@ -55,11 +55,10 @@ Workflows:
 
 ## Roadmap
 1. Keep both known-good fixtures as regression references.
-2. Investigate Android app data storage and persistence across reloads.
-3. Test additional navigation and lifecycle behavior.
-4. Improve framework/API coverage based on reproducible failures.
-5. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
-6. Add a clear compatibility report and APK diagnostics to the UI.
+2. Test additional Android lifecycle, navigation and storage cases with dedicated fixtures.
+3. Improve framework/API coverage based on reproducible failures from real APKs.
+4. Measure memory use and responsiveness on the 32-bit Windows target before attempting larger APKs.
+5. Add a clear compatibility report and APK diagnostics to the UI.
 
 ## Privacy and cost
 APK files selected by the user are processed in the browser; the project does not intentionally upload them to a server. No paid runtime fallback, paid API, subscription or credit-based service is part of this project.
