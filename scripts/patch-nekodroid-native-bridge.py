@@ -173,7 +173,26 @@ needle = "    await init();\n"
 assert src.count(needle) == 1
 expose = """    await init();
     (window as Window & { __nekoBridgeCall?: (bridge: string, method: string, args: string) => string }).__nekoBridgeCall =
-      (bridge: string, method: string, args: string) => apk_webview_call(bridge, method, args);
+      (bridge: string, method: string, args: string) => {
+        const result = apk_webview_call(bridge, method, args);
+        // evaluateJavascript may be requested inside the Java bridge call itself.
+        // Dispatch it immediately to the originating WebView iframe; waiting for
+        // a separate bridge postMessage would deadlock because the bridge is sync.
+        const pendingRaw = apk_webview_take_evaluation();
+        if (pendingRaw) {
+          try {
+            const pending = JSON.parse(pendingRaw) as { view: number; script: string };
+            document.querySelectorAll<HTMLIFrameElement>('iframe.apk-web').forEach((frame) => {
+              frame.contentWindow?.postMessage({
+                type: 'neko-evaluate-js', view: pending.view, script: pending.script
+              }, window.location.origin);
+            });
+          } catch (error) {
+            console.error('Invalid evaluateJavascript request:', error);
+          }
+        }
+        return result;
+      };
 """
 src = src.replace(needle, expose, 1)
 ts.write_text(src, encoding="utf-8")
