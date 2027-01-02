@@ -30,8 +30,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void callbackFromJava(String callbackName) {
+        public String callbackFromJava(String callbackName) {
             web.evaluateJavascript("window." + callbackName + "('CALLBACK_OK')", null);
+            return "JAVA_METHOD_ENTERED";
         }
 
         @JavascriptInterface
@@ -83,10 +84,15 @@ public class MainActivity extends Activity {
             + "document.getElementById('heading').textContent=(value==='Arabic UTF-8 ✓|42|true' && positive)?'Typed bridge passed':'Typed bridge failed';"
             + "document.getElementById('status').textContent=value+'; boolean='+positive;"
             + "}catch(error){document.getElementById('status').textContent='Typed bridge error: '+error;}}"
-            + "function runCallbackBridge(){window.onNativeCallback=function(value){"
+            + "function runCallbackBridge(){try{"
+            + "window.onNativeCallback=function(value){"
             + "document.getElementById('heading').textContent=value==='CALLBACK_OK'?'Async callback passed':'Async callback failed';"
             + "document.getElementById('status').textContent='Java callback returned: '+value;};"
-            + "EHEBridge.callbackFromJava('onNativeCallback');}"
+            + "var queued=EHEBridge.callbackFromJava('onNativeCallback');"
+            + "document.getElementById('status').textContent='Java method: '+queued+'; waiting for callback...';"
+            + "}catch(error){document.getElementById('heading').textContent='Callback bridge error';"
+            + "document.getElementById('status').textContent=String(error);}}"
+
             + "</script></body></html>";
         web.loadData(html, "text/html", "UTF-8");
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
