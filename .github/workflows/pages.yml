@@ -109,6 +109,7 @@ jobs:
           shutil.copy2(Path(__import__("os").environ["RUNNER_TEMP"]) / "webview-probe.apk", target / "webview-probe-callback-stages.apk")
           shutil.copy2(Path(__import__("os").environ["RUNNER_TEMP"]) / "webview-probe.apk", target / "webview-probe-click-debug.apk")
           shutil.copy2(Path(__import__("os").environ["RUNNER_TEMP"]) / "webview-probe.apk", target / "webview-probe-click-simple.apk")
+          shutil.copy2(Path(__import__("os").environ["RUNNER_TEMP"]) / "webview-probe.apk", target / "webview-probe-callback-yield.apk")
           print("Deployed NekoDroid with counter, AndroidX and WebView bridge regression fixtures.")
           PY
       - name: تجهيز GitHub Pages
