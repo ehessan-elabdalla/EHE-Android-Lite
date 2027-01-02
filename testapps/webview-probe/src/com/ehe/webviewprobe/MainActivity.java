@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
             + "<h2 id='heading'>EHE WebView OK</h2>"
             + "<p id='status'>Local HTML loaded inside Android WebView.</p>"
             + "<button style='display:block;margin:6px 0;padding:8px;font-weight:bold' onclick='runTypedBridge()'>TEST 1: Typed multi-argument bridge</button>"
-            + "<button style='display:block;margin:6px 0;padding:8px' onclick=\"document.getElementById('heading').textContent='Callback button clicked';document.getElementById('status').textContent='STAGE 1: BUTTON_CLICKED';try{runCallbackBridge();}catch(e){document.getElementById('status').textContent='CLICK HANDLER ERROR: '+String(e);}\">TEST 2: Java async callback → JavaScript</button>"
+            + "<button style='display:block;margin:6px 0;padding:8px' onclick='runCallbackBridge()'>TEST 2: Java async callback → JavaScript</button>"
             + "<button style='display:block;margin:6px 0' onclick='runBridge()'>Test JavaScript → Java</button>"
             + "<button style='display:block;margin:6px 0' onclick='EHEBridge.evaluateFromJava()'>Test Java → JavaScript + ValueCallback</button>"
             + "<script>function runBridge(){"
